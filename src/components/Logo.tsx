@@ -1,35 +1,41 @@
-/** The "P" of the iOS wordmark, drawn as photo tiles. The first tile is the photo that is kept. */
-const P = ['111.', '1..1', '1..1', '111.', '1...', '1...'];
-const TILE = 96;
-const GAP = 13;
+/** The tile geometry and letterforms match StudioWordmark in Pixora for iOS. */
+const LETTERS = [
+  ['111.', '1..1', '1..1', '111.', '1...', '1...'],
+  ['1', '1', '1', '1', '1', '1'],
+  ['1..1', '1..1', '.11.', '.11.', '1..1', '1..1'],
+  ['.11.', '1..1', '1..1', '1..1', '1..1', '.11.'],
+  ['111.', '1..1', '1..1', '111.', '1.1.', '1..1'],
+  ['.11.', '1..1', '1..1', '1111', '1..1', '1..1'],
+];
+const TILE = 0.84;
+const ROWS = 6;
+const CELLS: { x: number; y: number }[] = [];
+let columns = 0;
 
-export function Logo({ size = 28 }: { size?: number }) {
-  const width = 4 * TILE + 3 * GAP;
-  const height = 6 * TILE + 5 * GAP;
+for (const letter of LETTERS) {
+  letter.forEach((line, row) => {
+    [...line].forEach((mark, column) => {
+      if (mark === '1') CELLS.push({ x: columns + column, y: row });
+    });
+  });
+  columns += letter[0].length + 1;
+}
+
+const WIDTH = columns - 1 - (1 - TILE);
+const HEIGHT = ROWS - (1 - TILE);
+
+export function Logo({ size = HEIGHT * 4 }: { size?: number }) {
   return (
     <svg
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       height={size}
-      width={(size * width) / height}
+      width={(size * WIDTH) / HEIGHT}
       aria-hidden="true"
-      className="logo"
+      fill="currentColor"
     >
-      {P.flatMap((line, row) =>
-        [...line].map((mark, column) =>
-          mark === '1' ? (
-            <rect
-              key={`${row}-${column}`}
-              x={column * (TILE + GAP)}
-              y={row * (TILE + GAP)}
-              width={TILE}
-              height={TILE}
-              rx={18}
-              fill="currentColor"
-              opacity={row === 0 && column === 0 ? 1 : 0.78}
-            />
-          ) : null,
-        ),
-      )}
+      {CELLS.map(({ x, y }) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={TILE} height={TILE} rx={0.2} />
+      ))}
     </svg>
   );
 }

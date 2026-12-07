@@ -35,17 +35,14 @@ export function App() {
       <header className="site-header">
         <nav className="container nav" aria-label="Main">
           <a className="brand" href="#" aria-label="Pixora, back to top">
-            <span className="brand-mark">
-              <Logo size={19} />
-            </span>
-            Pixora
+            <Logo />
           </a>
           <div className="nav-links">
             <a href="#demo">Demo</a>
             <a href="#how">How it works</a>
             <a href="#privacy">Privacy</a>
           </div>
-          <a className="button button-outline" href={REPO_URL}>
+          <a className="button button-secondary" href={REPO_URL}>
             <Icon name="github" size={17} /> GitHub
           </a>
         </nav>
@@ -63,7 +60,7 @@ export function App() {
               <a className="button button-primary" href="#demo" onClick={startDemo}>
                 <Icon name="play" size={17} /> Try the demo
               </a>
-              <a className="button button-outline" href="#how">
+              <a className="button button-secondary" href="#how">
                 How it works
               </a>
             </div>
@@ -122,7 +119,7 @@ export function App() {
             <h2 id="roadmap-title">Pixora for Web is in development.</h2>
             <p>The demo is ready to try. Library import and on-device grouping are planned.</p>
           </div>
-          <a className="button button-outline" href={REPO_URL}>
+          <a className="button button-secondary" href={REPO_URL}>
             Follow the build on GitHub
           </a>
         </section>
@@ -130,10 +127,7 @@ export function App() {
 
       <footer className="container footer">
         <a className="brand" href="#" aria-label="Pixora, back to top">
-          <span className="brand-mark">
-            <Logo size={16} />
-          </span>
-          Pixora
+          <Logo size={19} />
         </a>
         <p>
           Built by <a href="https://github.com/pakhniuk">Alona Pakhniuk</a> · MIT License

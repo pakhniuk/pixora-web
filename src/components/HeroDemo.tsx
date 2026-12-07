@@ -81,7 +81,13 @@ export function HeroDemo({ startScanning }: { startScanning: boolean }) {
   }
 
   return (
-    <section className="demo" id="demo" aria-labelledby="demo-title" tabIndex={-1}>
+    <section
+      className="demo"
+      data-stage={stage}
+      id="demo"
+      aria-labelledby="demo-title"
+      tabIndex={-1}
+    >
       <div className="demo-bar">
         <span className="demo-label">
           <Icon name="layers" size={16} /> Live demo
@@ -165,7 +171,7 @@ export function HeroDemo({ startScanning }: { startScanning: boolean }) {
                 </button>
                 {kept.size === 1 && kept.has(SUGGESTED) ? (
                   <button className="demo-button sage" type="button" onClick={save}>
-                    Keep suggested
+                    <Icon name="check" size={16} /> Keep suggested
                   </button>
                 ) : (
                   <button
@@ -222,7 +228,7 @@ export function HeroDemo({ startScanning }: { startScanning: boolean }) {
                 Similar photos
               </button>
               <button
-                className="demo-button sage"
+                className="demo-button primary"
                 type="button"
                 onClick={() => (kept.size === 0 ? dialog.current?.showModal() : save())}
               >
@@ -291,7 +297,7 @@ export function HeroDemo({ startScanning }: { startScanning: boolean }) {
                 ? 'Only the sample photos were cleared.'
                 : 'There are no photos waiting to clear.'}
             </p>
-            <button className="demo-button sage" type="button" onClick={reset}>
+            <button className="demo-button primary" type="button" onClick={reset}>
               Try again
             </button>
           </div>
