@@ -4,25 +4,20 @@
 
 Pixora started as a native iOS app (SwiftUI, PhotoKit, Vision). This repository is the web version, built in public.
 
-## Status
+## Library
 
-|                                                 |         |
-| ----------------------------------------------- | ------- |
-| Landing page                                    | Done    |
-| Folder import and a fast thumbnail grid         | Next    |
-| On-device similarity and grouping               | Planned |
-| Best-shot suggestion: sharpness and exposure    | Planned |
-| Review, then clear the rest with a confirmation | Planned |
+Open **Open Pixora**, then select a folder or individual photos. The browser scans the selection
+locally and groups near-duplicates. The suggested photo uses a rough sharpness and exposure score.
+After the scan, the dashboard estimates the space available across similar groups, dark photos and
+screenshots. The web scan estimates darkness from exposure and identifies screenshots by filename.
+Compare shots in a modal or keep the suggestion. Review the extras in **Ready to clear**.
 
-## Principles
+- Photos and filenames stay in the browser. Image support depends on the browser’s decoder.
+- Scans, previews and picks are kept in memory for the current session.
+- Ready to clear records your choices. Your original files stay in their folders.
 
-- **Nothing is uploaded.** Photos are read and compared inside the tab. Open DevTools → Network to check.
-- **Works offline** once the page and model have loaded.
-- **Nothing is removed without a confirmation.**
-
-## Stack
-
-React 19, TypeScript and Vite. Planned for the app: Web Workers, WebGPU with a WebAssembly fallback, image embeddings with transformers.js, IndexedDB and a virtualised grid.
+Pixora for Web uses React, TypeScript, Vite and a Web Worker. The included sample demo runs separately
+from your library.
 
 ## Development
 

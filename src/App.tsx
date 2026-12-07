@@ -57,15 +57,15 @@ export function App() {
             </h1>
             <p className="lead">Find similar photos, pick your favorites, and review what goes.</p>
             <div className="actions">
-              <a className="button button-primary" href="#demo" onClick={startDemo}>
-                <Icon name="play" size={17} /> Try the demo
+              <a className="button button-primary" href="?view=library">
+                <Icon name="scan" size={17} /> Open Pixora
               </a>
-              <a className="button button-secondary" href="#how">
-                How it works
+              <a className="button button-secondary" href="#demo" onClick={startDemo}>
+                <Icon name="play" size={17} /> Try the demo
               </a>
             </div>
             <p className="hero-note">
-              <Icon name="lock" size={15} /> Sample photos only · No library access
+              <Icon name="lock" size={15} /> Your photos stay in your browser
             </p>
           </div>
           <div className="container demo-frame">
@@ -117,7 +117,10 @@ export function App() {
         <section className="container roadmap" id="roadmap" aria-labelledby="roadmap-title">
           <div>
             <h2 id="roadmap-title">Pixora for Web is in development.</h2>
-            <p>The demo is ready to try. Library import and on-device grouping are planned.</p>
+            <p>
+              Try local photo scanning and review. Ready to clear keeps a list of your choices for
+              this session.
+            </p>
           </div>
           <a className="button button-secondary" href={REPO_URL}>
             Follow the build on GitHub
