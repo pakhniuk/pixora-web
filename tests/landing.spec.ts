@@ -47,3 +47,43 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(results.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
   });
 }
+
+test('sample scan leads through Compare, Ready to clear and confirmation', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Try the demo' }).click();
+  const currentPhase = page
+    .getByRole('list', { name: 'Demo progress' })
+    .locator('[aria-current=step]');
+  await expect(page.getByRole('status')).toHaveText('Finding similar photos…');
+  await expect(currentPhase).toHaveText('Scan');
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await expect(currentPhase).toHaveText('Compare');
+  await page.getByRole('button', { name: 'View photo 2' }).click();
+  await page.getByRole('button', { name: /Keep photo:/ }).click();
+  await page.getByRole('button', { name: 'Save · 2 to clear' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Ready to clear', exact: true })).toBeVisible();
+  await expect(currentPhase).toHaveText('Review');
+  await page.getByRole('button', { name: 'Keep this photo' }).first().click();
+  await page.getByRole('button', { name: 'Delete 1 photo', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete 1 photo', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Delete 1 photo', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm demo deletion' }).click();
+  await expect(page.getByRole('heading', { name: 'Cleanup complete' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByTestId('demo-summary')).toHaveText('Keep 1 · Clear 3 · ≈ 12.2 MB');
+});
+
+test('clearing the whole group requires a choice before it is queued', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('shot-1').click();
+  await page.getByRole('button', { name: 'Save · 4 to clear' }).click();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName(
+    'Send all 4 photos to Ready to clear?',
+  );
+  await page.getByRole('button', { name: 'Send all 4', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Delete 4 photos', exact: true })).toBeVisible();
+});

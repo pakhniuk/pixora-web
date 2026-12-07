@@ -1,76 +1,329 @@
-import { useState } from 'react';
-import { Scene } from './Scene.tsx';
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from './Icon.tsx';
 
-/** A burst of four near-identical shots. Pixora suggests one; the visitor can change the choice. */
 const SHOTS = [
-  { name: 'IMG_2041', reason: 'Blurry', megabytes: 4.2, shift: -2, look: 'blurry' },
-  { name: 'IMG_2042', reason: 'Sharpest', megabytes: 3.9, shift: 0, look: 'best' },
-  { name: 'IMG_2043', reason: 'Too dark', megabytes: 4.4, shift: 3, look: 'dark' },
-  { name: 'IMG_2044', reason: 'Near copy', megabytes: 3.6, shift: 1, look: 'copy' },
+  { file: 'studio-cat-1.jpg', description: 'Cat looking straight ahead', size: 4.2 },
+  { file: 'studio-cat-2.jpg', description: 'Cat in profile', size: 3.9 },
+  { file: 'studio-cat-3.jpg', description: 'Cat looking up', size: 4.4 },
+  { file: 'studio-cat-4.jpg', description: 'Cat with its eyes closed', size: 3.6 },
 ] as const;
 const SUGGESTED = 1;
+const DISPLAY_ORDER = [SUGGESTED, 0, 2, 3];
+const suggestedChoice = () => new Set([SUGGESTED]);
 
-export function HeroDemo() {
-  const [kept, setKept] = useState<ReadonlySet<number>>(() => new Set([SUGGESTED]));
-  const toggle = (index: number) =>
+const PHASES = ['Scan', 'Compare', 'Review'] as const;
+
+type Stage = 'scan' | 'similar' | 'compare' | 'queue' | 'done';
+const TITLES: Record<Stage, string> = {
+  scan: 'Scan your library',
+  similar: 'Similar photos',
+  compare: 'Compare photos',
+  queue: 'Ready to clear',
+  done: 'Cleanup complete',
+};
+
+export function HeroDemo({ startScanning }: { startScanning: boolean }) {
+  const [stage, setStage] = useState<Stage>(startScanning ? 'scan' : 'similar');
+  const [kept, setKept] = useState(suggestedChoice);
+  const [active, setActive] = useState(SUGGESTED);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusHeading = useRef(false);
+
+  useEffect(() => {
+    if (focusHeading.current) {
+      heading.current?.focus({ preventScroll: true });
+      focusHeading.current = false;
+    }
+    if (stage !== 'scan') return;
+    const timer = window.setTimeout(() => setStage('similar'), 1450);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+
+  const clearing = DISPLAY_ORDER.filter((index) => !kept.has(index));
+  const space = clearing.reduce((sum, index) => sum + SHOTS[index].size, 0).toFixed(1);
+  const summary =
+    clearing.length === 0
+      ? 'Keeping all 4. Nothing to clear.'
+      : `Keep ${kept.size} · Clear ${clearing.length} · ≈ ${space} MB`;
+
+  const phase =
+    stage === 'scan' ? 'Scan' : stage === 'queue' || stage === 'done' ? 'Review' : 'Compare';
+  const compareLabel = kept.has(active) ? 'Kept' : 'To clear';
+
+  function navigate(next: Stage) {
+    focusHeading.current = true;
+    setStage(next);
+  }
+
+  function reset() {
+    setKept(suggestedChoice());
+    setActive(SUGGESTED);
+    navigate('scan');
+  }
+
+  function toggle(index: number) {
     setKept((current) => {
       const next = new Set(current);
       if (next.has(index)) next.delete(index);
       else next.add(index);
       return next;
     });
+  }
 
-  const clearing = SHOTS.filter((_, index) => !kept.has(index));
-  const megabytes = clearing.reduce((sum, shot) => sum + shot.megabytes, 0);
+  function save() {
+    navigate(clearing.length === 0 ? 'done' : 'queue');
+  }
+
+  function confirm() {
+    dialog.current?.close();
+    navigate(stage === 'queue' ? 'done' : 'queue');
+  }
 
   return (
-    <figure className="demo" aria-labelledby="demo-title">
-      <div className="demo-head">
-        <p id="demo-title" className="demo-title">
-          Similar photos
-        </p>
-        <span className="demo-pill">Demo · tap to choose</span>
+    <section className="demo" id="demo" aria-labelledby="demo-title" tabIndex={-1}>
+      <div className="demo-bar">
+        <span className="demo-label">
+          <Icon name="layers" size={16} /> Live demo
+        </span>
+        <ol className="demo-phases" aria-label="Demo progress">
+          {PHASES.map((item) => (
+            <li key={item} aria-current={item === phase ? 'step' : undefined}>
+              {item}
+            </li>
+          ))}
+        </ol>
+        <button
+          className="icon-button"
+          type="button"
+          onClick={reset}
+          aria-label="Restart sample scan"
+          disabled={stage === 'scan'}
+        >
+          <Icon name="refresh" size={17} />
+        </button>
       </div>
-      <div className="demo-grid">
-        {SHOTS.map((shot, index) => {
-          const isKept = kept.has(index);
-          return (
+      <div className="demo-content">
+        <div className="demo-heading">
+          <div>
+            <h2 id="demo-title" ref={heading} tabIndex={-1} aria-live="polite">
+              {TITLES[stage]}
+            </h2>
+            <p>{stage === 'similar' ? 'Studio cat · 4 photos' : 'Sample library'}</p>
+          </div>
+          {stage === 'similar' && <span className="demo-chip">1 group</span>}
+          {stage === 'queue' && <span className="demo-chip amber">{clearing.length} to clear</span>}
+        </div>
+
+        {stage === 'scan' && (
+          <div className="scan-preview" role="status">
+            <div className="scan-grid" aria-hidden="true">
+              {Array.from({ length: 20 }, (_, index) => (
+                <span key={index} />
+              ))}
+            </div>
+            <p>Finding similar photos…</p>
+          </div>
+        )}
+
+        {stage === 'similar' && (
+          <>
+            <div className="shot-grid">
+              {DISPLAY_ORDER.map((index, position) => (
+                <button
+                  key={index}
+                  type="button"
+                  className="shot"
+                  aria-pressed={kept.has(index)}
+                  aria-label={`Keep photo ${position + 1}, ${SHOTS[index].description}${index === SUGGESTED ? ', suggested' : ''}`}
+                  data-testid={`shot-${index}`}
+                  onClick={() => toggle(index)}
+                >
+                  <img src={`./demo/${SHOTS[index].file}`} alt="" width="627" height="627" />
+                  {index === SUGGESTED && (
+                    <span className="suggested">
+                      <Icon name="check" size={13} /> Suggested
+                    </span>
+                  )}
+                  <span className="selection-icon">
+                    {kept.has(index) && <Icon name="check" size={15} />}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="demo-footer">
+              <p className="demo-summary" aria-live="polite" data-testid="demo-summary">
+                {summary}
+              </p>
+              <div className="demo-actions">
+                <button
+                  className="demo-button secondary"
+                  type="button"
+                  onClick={() => navigate('compare')}
+                >
+                  <Icon name="compare" size={16} /> Compare
+                </button>
+                {kept.size === 1 && kept.has(SUGGESTED) ? (
+                  <button className="demo-button sage" type="button" onClick={save}>
+                    Keep suggested
+                  </button>
+                ) : (
+                  <button
+                    className="demo-button sage"
+                    type="button"
+                    onClick={() => (kept.size === 0 ? dialog.current?.showModal() : save())}
+                  >
+                    {clearing.length === 0
+                      ? 'Save · Keep all'
+                      : `Save · ${clearing.length} to clear`}
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {stage === 'compare' && (
+          <>
             <button
-              key={shot.name}
+              className="compare-photo"
               type="button"
-              className={`shot shot-${shot.look}`}
-              aria-pressed={isKept}
-              data-testid={`shot-${index}`}
-              onClick={() => toggle(index)}
+              onClick={() => toggle(active)}
+              aria-label={`Keep photo: ${SHOTS[active].description}. ${active === SUGGESTED ? 'Suggested. ' : ''}${compareLabel}`}
+              aria-pressed={kept.has(active)}
             >
-              <span className="visually-hidden">{shot.name}, </span>
-              <span className="shot-photo">
-                <Scene shift={shot.shift} />
+              <img src={`./demo/${SHOTS[active].file}`} alt="" width="627" height="627" />
+              {active === SUGGESTED && <span className="suggested">Suggested</span>}
+              <span className="selection-icon">
+                {kept.has(active) && <Icon name="check" size={15} />}
               </span>
-              <span className="shot-meta">
-                <span className="shot-reason">
-                  {shot.reason}
-                  <span className="visually-hidden">, </span>
-                </span>
-                <span className={`shot-state ${isKept ? 'is-kept' : 'is-clear'}`}>
-                  {isKept ? 'Keep' : 'Clear'}
-                </span>
-              </span>
-              {index === SUGGESTED && (
-                <span className="shot-badge">
-                  <span className="visually-hidden">, </span>Suggested
-                </span>
-              )}
+              <span className="compare-label">{compareLabel}</span>
             </button>
-          );
-        })}
-        <span className="scan-line" aria-hidden="true" />
+            <div className="filmstrip" aria-label="Photos to compare">
+              {DISPLAY_ORDER.map((index, position) => (
+                <button
+                  key={index}
+                  className="thumb"
+                  type="button"
+                  aria-label={`View photo ${position + 1}`}
+                  aria-pressed={index === active}
+                  onClick={() => setActive(index)}
+                >
+                  <img src={`./demo/${SHOTS[index].file}`} alt="" width="627" height="627" />
+                </button>
+              ))}
+            </div>
+            <div className="demo-actions">
+              <button
+                className="demo-button secondary"
+                type="button"
+                onClick={() => navigate('similar')}
+              >
+                Similar photos
+              </button>
+              <button
+                className="demo-button sage"
+                type="button"
+                onClick={() => (kept.size === 0 ? dialog.current?.showModal() : save())}
+              >
+                {clearing.length === 0 ? 'Save · Keep all' : `Save · ${clearing.length} to clear`}
+              </button>
+            </div>
+          </>
+        )}
+
+        {stage === 'queue' && (
+          <>
+            <div className="queue-list">
+              {clearing.map((index) => (
+                <div className="queue-shot" key={index}>
+                  <img
+                    src={`./demo/${SHOTS[index].file}`}
+                    alt={SHOTS[index].description}
+                    width="627"
+                    height="627"
+                  />
+                  <button
+                    className="demo-button secondary"
+                    type="button"
+                    onClick={() => {
+                      toggle(index);
+                      if (clearing.length === 1) navigate('done');
+                      else heading.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    Keep this photo
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="demo-footer">
+              <p className="demo-summary">Frees about {space} MB · Demo only</p>
+              <div className="demo-actions">
+                <button
+                  className="demo-button secondary"
+                  type="button"
+                  onClick={() => navigate('compare')}
+                >
+                  Compare
+                </button>
+                <button
+                  className="demo-button danger"
+                  type="button"
+                  onClick={() => dialog.current?.showModal()}
+                >
+                  <Icon name="trash" size={16} /> Delete {clearing.length}{' '}
+                  {clearing.length === 1 ? 'photo' : 'photos'}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {stage === 'done' && (
+          <div className="demo-done">
+            <span className="step-icon step-scan">
+              <Icon name="check" size={25} />
+            </span>
+            <h3>{clearing.length > 0 ? `≈ ${space} MB freed in the demo` : 'All 4 photos kept'}</h3>
+            <p>
+              {clearing.length > 0
+                ? 'Only the sample photos were cleared.'
+                : 'There are no photos waiting to clear.'}
+            </p>
+            <button className="demo-button sage" type="button" onClick={reset}>
+              Try again
+            </button>
+          </div>
+        )}
       </div>
-      <figcaption className="demo-summary" aria-live="polite" data-testid="demo-summary">
-        {clearing.length === 0
-          ? 'Keeping all 4. Nothing to clear.'
-          : `Keep ${kept.size} · Clear ${clearing.length} · ≈ ${megabytes.toFixed(1)} MB`}
-      </figcaption>
-    </figure>
+
+      <dialog ref={dialog} className="demo-dialog" aria-labelledby="confirm-title">
+        <h3 id="confirm-title">
+          {stage === 'queue' ? 'Delete sample photos?' : 'Send all 4 photos to Ready to clear?'}
+        </h3>
+        <p>
+          {stage === 'queue'
+            ? 'This simulates the confirmation in Pixora for iPhone. Your library stays untouched.'
+            : 'You haven’t marked a photo to keep. You can review all 4 in Ready to clear.'}
+        </p>
+        <div className="demo-actions">
+          <button
+            className="demo-button secondary"
+            type="button"
+            onClick={() => dialog.current?.close()}
+          >
+            Cancel
+          </button>
+          <button
+            className={`demo-button ${stage === 'queue' ? 'danger' : 'sage'}`}
+            type="button"
+            onClick={confirm}
+          >
+            {stage === 'queue' ? 'Confirm demo deletion' : 'Send all 4'}
+          </button>
+        </div>
+      </dialog>
+    </section>
   );
 }
