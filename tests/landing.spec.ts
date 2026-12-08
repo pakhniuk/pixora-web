@@ -117,3 +117,34 @@ test('the sample scan draws the iOS scan picture with a sage check on each sugge
   expect(Math.abs(color[2] - 205)).toBeLessThan(12);
   await expect(page.getByRole('heading', { name: 'Similar photos' })).toBeVisible();
 });
+
+test('the iPhone section shows the native app and the privacy copy fits the web version', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const iphone = page.getByRole('region', { name: 'Started on iPhone.' });
+  await iphone.scrollIntoViewIfNeeded();
+  for (const screen of await iphone.getByRole('img').all()) {
+    await expect(screen).toBeVisible();
+    expect(await screen.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(
+      0,
+    );
+  }
+  await expect(iphone.getByRole('img')).toHaveCount(2);
+  // iOS-only promises belong to the iPhone section, not to the web's privacy list.
+  const privacy = page.getByRole('region', { name: 'Your photos stay with you.' });
+  await expect(privacy).toContainText('Nothing is uploaded');
+  await expect(privacy).not.toContainText('Favorites');
+});
+
+test('links to the site show a large preview image', async ({ page, request }) => {
+  await page.goto('/');
+  const image = page.locator('meta[property="og:image"]');
+  await expect(image).toHaveAttribute('content', /\/og\.png$/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    'content',
+    'summary_large_image',
+  );
+  const response = await request.get('/og.png');
+  expect(response.headers()['content-type']).toBe('image/png');
+});

@@ -97,21 +97,50 @@ export function App() {
             </span>
             <h2 id="privacy-title">Your photos stay with you.</h2>
             <p>
-              Pixora for iPhone compares photos on your device and puts you in control of every
-              deletion.
+              Pixora reads and compares your photos right here in your browser. Nothing is uploaded,
+              and deciding never deletes anything.
             </p>
           </div>
           <ul className="privacy-list">
             <li>
-              <Icon name="check" /> Photos are processed on your device
+              <Icon name="check" /> Photos are compared in your browser
             </li>
             <li>
-              <Icon name="check" /> Favorites and edited photos are always kept
+              <Icon name="check" /> Nothing is uploaded or sent anywhere
             </li>
             <li>
-              <Icon name="check" /> You confirm what gets deleted
+              <Icon name="check" /> Your choices wait in Ready to clear
             </li>
           </ul>
+        </section>
+
+        <section className="container iphone" aria-labelledby="iphone-title">
+          <div className="iphone-copy">
+            <p className="eyebrow">Pixora for iPhone</p>
+            <h2 id="iphone-title">Started on iPhone.</h2>
+            <p>
+              The native app finds similar photos, screenshots, large videos and blurry shots on
+              your iPhone. Favorites and edited photos are always kept, and nothing is deleted until
+              you confirm in iOS.
+            </p>
+            <p className="iphone-note">In closed beta</p>
+          </div>
+          <div className="iphone-screens">
+            <img
+              src="/iphone/home.jpg"
+              width={526}
+              height={1114}
+              loading="lazy"
+              alt="Pixora for iPhone: the Library screen with Similar photos, blurry and dark photos, large videos and screenshots."
+            />
+            <img
+              src="/iphone/groups.jpg"
+              width={526}
+              height={1114}
+              loading="lazy"
+              alt="Pixora for iPhone: Similar photos, with a group of four cat photos, the suggested one checked, and Keep suggested and Compare buttons."
+            />
+          </div>
         </section>
 
         <section className="container roadmap" id="roadmap" aria-labelledby="roadmap-title">
