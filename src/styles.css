@@ -1,10 +1,3 @@
-@font-face {
-  font-family: Geist;
-  src: url('/fonts/geist.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 /* Studio colors from ios/Pixora/StudioStyle.swift. */
 :root {
   --paper: rgb(95.3% 94.5% 93.3%);
@@ -22,7 +15,8 @@
   --line: var(--chip);
   --white: color-mix(in srgb, white 45%, var(--paper));
   color-scheme: light;
-  font-family: Geist, system-ui, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--ink);
   background: var(--paper);
   line-height: 1.5;
@@ -218,14 +212,14 @@ img {
   background: var(--white);
   color: var(--muted);
   font-size: 0.8125rem;
-  font-weight: 560;
+  font-weight: 500;
 }
 
 h1 {
   font-size: clamp(3.2rem, 7.4vw, 6.4rem);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 0.98;
-  letter-spacing: -0.083em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -263,11 +257,10 @@ h1 span {
 .demo-frame {
   width: min(1000px, calc(100% - 80px));
   margin-top: 43px;
-  padding: 7px;
+  padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 18px;
   background: color-mix(in srgb, var(--paper) 85%, transparent);
-  box-shadow: 0 28px 80px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .demo {
@@ -279,12 +272,9 @@ h1 span {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--demo-line);
-  border-radius: 15px;
+  border-radius: 12px;
   color: var(--demo-text);
   background: var(--demo-surface);
-  box-shadow:
-    0 22px 55px #17161224,
-    0 3px 8px #17161220;
 }
 
 .demo[data-stage='compare'] {
@@ -305,7 +295,7 @@ h1 span {
   border-bottom: 1px solid var(--demo-line);
   color: var(--demo-muted);
   font-size: 0.875rem;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .demo-label {
@@ -314,6 +304,9 @@ h1 span {
   gap: 8px;
 }
 .demo-label svg {
+  color: var(--sage-ink);
+}
+.demo[data-stage='compare'] .demo-label svg {
   color: var(--sage);
 }
 .demo-bar .icon-button {
@@ -370,7 +363,7 @@ h1 span {
 .demo-heading h2 {
   font-size: clamp(1.25rem, 2.1vw, 1.65rem);
   line-height: 1.1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
 }
 .demo-heading p {
   margin-top: 5px;
@@ -404,7 +397,7 @@ h1 span {
   width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   color: var(--demo-text);
   background: var(--demo-chip);
 }
@@ -474,7 +467,7 @@ h1 span {
   color: var(--sage-ink);
   background: var(--sage);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .demo-footer {
@@ -572,7 +565,7 @@ h1 span {
   height: clamp(110px, 17vw, 180px);
   min-height: 78px;
   padding: 5px;
-  border-radius: 11px;
+  border-radius: 12px;
 }
 .queue-shot button {
   position: relative;
@@ -623,7 +616,7 @@ h1 span {
   max-width: min(420px, calc(100% - 32px));
   padding: 25px;
   border: 1px solid var(--demo-line);
-  border-radius: 19px;
+  border-radius: 18px;
   background: var(--demo-surface);
   color: var(--demo-text);
 }
@@ -643,7 +636,7 @@ h1 span {
   margin-bottom: 23px;
   font-size: clamp(2rem, 4.6vw, 3.4rem);
   line-height: 1.03;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.025em;
 }
 .steps p,
 .privacy p,
@@ -657,7 +650,7 @@ h1 span {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--white);
   list-style: none;
 }
@@ -672,7 +665,7 @@ h1 span {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 9px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--soft);
 }
@@ -683,7 +676,7 @@ h1 span {
 .steps h3 {
   margin-block: 19px 6px;
   font-size: 1.18rem;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 
 .privacy {
@@ -693,7 +686,7 @@ h1 span {
   gap: 30px;
   padding: 40px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--soft);
 }
 .privacy h2 {
@@ -727,7 +720,7 @@ h1 span {
 }
 .roadmap h2 {
   font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .roadmap p {
   margin-top: 3px;
@@ -802,7 +795,7 @@ h1 span {
   }
   .demo-frame {
     padding: 4px;
-    border-radius: 17px;
+    border-radius: 16px;
   }
   .demo {
     border-radius: 12px;

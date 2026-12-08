@@ -22,7 +22,7 @@
 .library h2 {
   font-size: clamp(1.3rem, 4vw, 1.7rem);
   line-height: 1.15;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.015em;
 }
 .library-heading p,
 .import-card p,
@@ -143,7 +143,7 @@
   margin: auto;
   padding: clamp(16px, 4vw, 24px);
   border: 1px solid var(--studio-panel);
-  border-radius: 22px;
+  border-radius: 18px;
   color: var(--paper);
   background: var(--studio-dark);
   color-scheme: dark;
@@ -220,7 +220,7 @@ body:has(.library-compare[open]) {
   aspect-ratio: 1;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--paper);
   background: var(--studio-panel);
 }
@@ -361,7 +361,7 @@ body:has(.library-compare[open]) {
 }
 .scan-dashboard > header strong {
   font-size: clamp(1.55rem, 4vw, 2.05rem);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
 }
 .scan-dashboard > header p {
   color: var(--studio-muted);
