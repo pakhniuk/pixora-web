@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon.tsx';
+import { ScanTileGrid } from './ScanTileGrid.tsx';
+import { DURATION } from './scan-timeline.ts';
 
 const SHOTS = [
   { file: 'studio-cat-1.jpg', description: 'Cat looking straight ahead', size: 4.2 },
@@ -12,6 +14,8 @@ const DISPLAY_ORDER = [SUGGESTED, 0, 2, 3];
 const suggestedChoice = () => new Set([SUGGESTED]);
 
 const PHASES = ['Scan', 'Compare', 'Review'] as const;
+/** One round of the scan picture and a short hold on its checked tiles. */
+const SCAN_ROUND_MS = DURATION * 1000 + 350;
 
 type Stage = 'scan' | 'similar' | 'compare' | 'queue' | 'done';
 const TITLES: Record<Stage, string> = {
@@ -36,7 +40,9 @@ export function HeroDemo({ startScanning }: { startScanning: boolean }) {
       focusHeading.current = false;
     }
     if (stage !== 'scan') return;
-    const timer = window.setTimeout(() => setStage('similar'), 1450);
+    // The sample scan lasts one round of the scan picture, then shows its result.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(() => setStage('similar'), still ? 1450 : SCAN_ROUND_MS);
     return () => window.clearTimeout(timer);
   }, [stage]);
 
@@ -123,11 +129,7 @@ export function HeroDemo({ startScanning }: { startScanning: boolean }) {
 
         {stage === 'scan' && (
           <div className="scan-preview" role="status">
-            <div className="scan-grid" aria-hidden="true">
-              {Array.from({ length: 20 }, (_, index) => (
-                <span key={index} />
-              ))}
-            </div>
+            <ScanTileGrid className="demo-scan-grid" />
             <p>Finding similar photos…</p>
           </div>
         )}

@@ -87,3 +87,33 @@ test('clearing the whole group requires a choice before it is queued', async ({ 
   await page.getByRole('button', { name: 'Send all 4', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Delete 4 photos', exact: true })).toBeVisible();
 });
+
+test('the sample scan draws the iOS scan picture with a sage check on each suggestion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Try the demo' }).click();
+  const grid = page.getByTestId('scan-tile-grid');
+  await expect(grid).toBeVisible();
+  // With Reduce Motion the finished picture shows at once: read the first group's check badge.
+  const color = await grid.evaluate((canvas: HTMLCanvasElement) => {
+    const ratio = canvas.width / canvas.clientWidth;
+    const cell = canvas.clientWidth / 6;
+    const side = cell * 0.73;
+    const left = cell - side / 2;
+    const top = 4.5 * cell - side / 2;
+    const badge = side * 0.38;
+    const x = left + side - badge * 0.76 + badge / 2 - badge * 0.25;
+    const y = top - badge * 0.24 + badge / 2 - badge * 0.25;
+    const [r, g, b] = canvas
+      .getContext('2d')!
+      .getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data;
+    return [r, g, b];
+  });
+  // Sage, rgb(217 223 205), within anti-aliasing.
+  expect(Math.abs(color[0] - 217)).toBeLessThan(12);
+  expect(Math.abs(color[1] - 223)).toBeLessThan(12);
+  expect(Math.abs(color[2] - 205)).toBeLessThan(12);
+  await expect(page.getByRole('heading', { name: 'Similar photos' })).toBeVisible();
+});

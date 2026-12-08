@@ -3,6 +3,7 @@ import { Icon } from '../components/Icon.tsx';
 import { Logo } from '../components/Logo.tsx';
 import type { Photo, PhotoGroup, ScanUpdate } from './photo-scan.ts';
 import { imageCount, ScanDashboard, sizeLabel } from './ScanDashboard.tsx';
+import { ScanTileGrid } from '../components/ScanTileGrid.tsx';
 
 type Result = Extract<ScanUpdate, { type: 'complete' }>;
 type Progress = Extract<ScanUpdate, { type: 'progress' }>;
@@ -229,11 +230,7 @@ export function LibraryApp() {
           />
           {progress ? (
             <div className="scan-status">
-              <div className="library-scan-grid" aria-hidden="true" data-phase={progress.phase}>
-                {Array.from({ length: 24 }, (_, index) => (
-                  <span key={index} />
-                ))}
-              </div>
+              <ScanTileGrid loop className="library-scan-grid" />
               <p role="status">
                 {progress.phase === 'grouping'
                   ? 'Finding similar photos…'
